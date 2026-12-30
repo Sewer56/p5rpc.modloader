@@ -122,6 +122,7 @@ public partial class Mod : ModBase // <= Do not Remove.
         if (Game == Game.P5R)
         {
             Patches.P5R.SkipIntro.Activate(patchContext);
+            Patches.P5R.NetworkOnStartup.Activate(patchContext);
             var criLib = _criFsApi.GetCriFsLib();
             criLib.SetDefaultEncryptionFunction(criLib.GetKnownDecryptionFunction(KnownDecryptionFunction.P5R)!);
         }
