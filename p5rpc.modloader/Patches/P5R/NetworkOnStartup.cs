@@ -8,21 +8,33 @@ namespace p5rpc.modloader.Patches.P5R;
 /// </summary>
 internal static class NetworkOnStartup
 {
-    // Persona 5 Royal (Steam) 1.0.4.x: 1 = Network Functions On, 0 = Off.
-    private const int NetworkFunctionsFlagRva = 0x28DF33E;
+    // Matches the getter function for the Network Functions flag:
+    //   0F B6 15 ?? ?? ?? ??   movzx edx, byte ptr [rip + flag]
+    //   B9 01 00 00 40         mov ecx, 0x40000001
+    //   E9 ?? ?? ?? ??         jmp <shared function>
+    private const string NetworkFunctionsFlagPattern = "0F B6 15 ?? ?? ?? ?? B9 01 00 00 40 E9";
+    private const int FlagReadDisplacementOffset = 3;
+    private const int FlagReadInstructionLength = 7;
 
     public static void Activate(in PatchContext context)
     {
         if (!context.Config.P5RConfig.NetworkOnStartup)
             return;
 
-        IntPtr flagAddress = context.BaseAddress + NetworkFunctionsFlagRva;
-        byte previousValue = Marshal.ReadByte(flagAddress);
-
-        if (previousValue != 1)
+        var baseAddress = context.BaseAddress;
+        var logger = context.Logger;
+        context.ScanHelper.FindPatternOffset(NetworkFunctionsFlagPattern, (offset) =>
         {
-            Marshal.WriteByte(flagAddress, 1);
-            context.Logger.Info($"Network On Startup: set Network Functions to On at 0x{flagAddress.ToInt64():X} (was {previousValue}).");
-        }
+            var flagReadAddress = baseAddress + (int)offset;
+            int relativeDisplacement = Marshal.ReadInt32(flagReadAddress + FlagReadDisplacementOffset);
+            var flagAddress = flagReadAddress + FlagReadInstructionLength + relativeDisplacement;
+            byte previousValue = Marshal.ReadByte(flagAddress);
+
+            if (previousValue != 1)
+            {
+                Marshal.WriteByte(flagAddress, 1);
+                logger.Info($"Network On Startup: set Network Functions to On at 0x{flagAddress.ToInt64():X} (was {previousValue}).");
+            }
+        }, "Network Functions flag");
     }
 }
