@@ -1,3 +1,7 @@
+# 2.10.0
+
+- Added support for enabling network mode on startup in P5R.
+
 # 2.9.5
 
 - Fixed P5R CPK ordering by separating the JP CPK list from the language dictionary, preventing incorrect language files from being used as a merge base.
