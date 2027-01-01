@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using p5rpc.modloader.Patches.Common;
 
 namespace p5rpc.modloader.Patches.P5R;
@@ -16,7 +15,7 @@ internal static class NetworkOnStartup
     private const int FlagReadDisplacementOffset = 3;
     private const int FlagReadInstructionLength = 7;
 
-    public static void Activate(in PatchContext context)
+    public static unsafe void Activate(in PatchContext context)
     {
         if (!context.Config.P5RConfig.NetworkOnStartup)
             return;
@@ -26,13 +25,13 @@ internal static class NetworkOnStartup
         context.ScanHelper.FindPatternOffset(NetworkFunctionsFlagPattern, (offset) =>
         {
             var flagReadAddress = baseAddress + (int)offset;
-            int relativeDisplacement = Marshal.ReadInt32(flagReadAddress + FlagReadDisplacementOffset);
+            int relativeDisplacement = *(int*)(flagReadAddress + FlagReadDisplacementOffset);
             var flagAddress = flagReadAddress + FlagReadInstructionLength + relativeDisplacement;
-            byte previousValue = Marshal.ReadByte(flagAddress);
+            byte previousValue = *(byte*)flagAddress;
 
             if (previousValue != 1)
             {
-                Marshal.WriteByte(flagAddress, 1);
+                *(byte*)flagAddress = 1;
                 logger.Info($"Network On Startup: set Network Functions to On at 0x{flagAddress.ToInt64():X} (was {previousValue}).");
             }
         }, "Network Functions flag");
