@@ -10,7 +10,7 @@ public class ConfigP5R
     public bool IntroSkip { get; set; } = false;
 
     [DisplayName("Network On Startup")]
-    [Description("Re-enables Network Functions at launch. Intended for use with Intro Skip, which bypasses the startup network prompt and otherwise leaves network functions off. Applied once at launch; you can still change Network Functions in-game afterwards.")]
+    [Description("Enable Network Functions at launch.\nUse with Intro Skip, which bypasses the startup network prompt and otherwise leaves network functions off.")]
     [DefaultValue(false)]
     public bool NetworkOnStartup { get; set; } = false;
 
