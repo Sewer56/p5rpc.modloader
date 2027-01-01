@@ -9,6 +9,11 @@ public class ConfigP5R
     [DefaultValue(false)]
     public bool IntroSkip { get; set; } = false;
 
+    [DisplayName("Network On Startup")]
+    [Description("Enable Network Functions at launch.\nUse with Intro Skip, which bypasses the startup network prompt and otherwise leaves network functions off.")]
+    [DefaultValue(false)]
+    public bool NetworkOnStartup { get; set; } = false;
+
     [DisplayName("Render In Background")]
     [DefaultValue(false)]
     public bool RenderInBackground { get; set; } = false;
